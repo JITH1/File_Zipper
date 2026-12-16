@@ -1,8 +1,11 @@
 #include "common.h"
 #include "comp.h"
 
+Huffman_code code_table[256];
+
 status compress_input_file(input_file *ip_file,Mini_heap *h)
 {
+
     FILE *fptr = fopen(ip_file->fname,"rb");
 
     if(fptr == NULL)
@@ -17,10 +20,10 @@ status compress_input_file(input_file *ip_file,Mini_heap *h)
     
     memset(ip_file->freq,0,sizeof(ip_file->freq));
 
-    while((ch = fgetc(fptr)) != EOF)
+    while((ch = fgetc(fptr)) != EOF)  // Creating Hash Table for frequency
     {
-        ip_file->freq[(unsigned char)ch]++;
-        ip_file->total_bytes++;
+        ip_file->freq[(unsigned char)ch]++; 
+        ip_file->total_bytes++; // increment frequency count of characters
     }
 
     if(ferror(fptr))
@@ -36,7 +39,7 @@ status compress_input_file(input_file *ip_file,Mini_heap *h)
 
     printf("\nInput File : %s\n",ip_file->fname);
     
-    for(int i = 0; i < 256; i++)
+    for(int i = 0; i < 256; i++)  // Print freuency of each characters
     {
         if(ip_file->freq[i] != 0)
         {
@@ -50,7 +53,12 @@ status compress_input_file(input_file *ip_file,Mini_heap *h)
 
     h->arr = malloc(256*sizeof(*h->arr));
 
-    for(int i = 0 ; i<256 ; i++)
+    if(h->arr == NULL)
+    {
+        return FAILED;
+    }
+
+    for(int i = 0 ; i<256 ; i++)   // Allocate Tree node for each characters , Based on frequency 
     {
         if(ip_file->freq[i] != 0)
         {
@@ -63,7 +71,7 @@ status compress_input_file(input_file *ip_file,Mini_heap *h)
         } 
     }
 
-    tree *huffman_root = create_huffman_tree(h);
+    tree *huffman_root = create_huffman_tree(h);  // Create Huffman tree using Mini Heap Which contains pointers of tree nodes 
 
     if(huffman_root == NULL)
     {
@@ -73,7 +81,28 @@ status compress_input_file(input_file *ip_file,Mini_heap *h)
     else
     {
         printf(GREEN"\nHuffman tree creation Successfull....!\n");
-        printf(YELLOW"\nRoot Frequency is : %lu\n",huffman_root->freq);
+        printf(YELLOW"\nRoot Frequency is : %llu\n\n",(unsigned long long)huffman_root->freq);
+    }
+    
+    unsigned char code[256];
+
+    memset(code_table,0,sizeof(code_table));
+
+    create_huffman_code(huffman_root,code,0);  // Create Huffman codes for each characters using tree transversal
+
+    for(int i = 0; i < 256; i++)  // Print Huffman codes for each characters 
+    {
+        if(code_table[i].length > 0)
+        {
+            printf("Character: %c | Code: ",i);
+
+            for(int j = 0; j < code_table[i].length; j++)
+            {
+                printf("%d",code_table[i].Huff_code[j]);
+            }
+
+            printf("\n");
+        }
     }
 
     return SUCCESS;
@@ -194,4 +223,41 @@ tree *create_huffman_tree(Mini_heap *h)
     }
 
     return extract_min(h);
+}
+
+void create_huffman_code(tree *root,unsigned char code[],int depth)
+{
+    if(root == NULL)
+    {
+        printf(RED"\nHuffman Code Creation Failed...!\n"RESET);
+        return;
+    }
+
+    if(root->left == NULL && root->right == NULL)
+    {
+         if(depth == 0)
+         {   
+             code[0] = 0;
+             depth = 1;
+         }
+
+         code_table[root->ch].length = depth;
+
+         for(int i = 0 ; i<depth ; i++)
+         {
+             code_table[root->ch].Huff_code[i] = code[i]; 
+         }
+
+         return;
+    }
+
+    code[depth] = 0;
+
+    create_huffman_code(root->left,code,depth+1);
+
+    code[depth] = 1;
+
+    create_huffman_code(root->right,code,depth+1);
+
+    return ;
 }
