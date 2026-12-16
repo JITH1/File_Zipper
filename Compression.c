@@ -63,6 +63,18 @@ status compress_input_file(input_file *ip_file,Mini_heap *h)
         } 
     }
 
+    tree *huffman_root = create_huffman_tree(h);
+
+    if(huffman_root == NULL)
+    {
+        printf(RED"\nHuffman tree creation failed...!\n"RESET);
+        return FAILED;
+    }
+    else
+    {
+        printf(GREEN"\nHuffman tree creation Successfull....!\n");
+        printf(YELLOW"\nRoot Frequency is : %lu\n",huffman_root->freq);
+    }
 
     return SUCCESS;
     
@@ -154,3 +166,32 @@ void build_heap(Mini_heap *h)
     }
 }
 
+tree *create_huffman_tree(Mini_heap *h)
+{
+    if(h->size == 0)
+    {
+        return NULL;
+    }
+
+    if(h->size == 1)
+    {
+        return extract_min(h);
+    }
+
+    while(h->size > 1)
+    {
+        tree *left = extract_min(h);
+        tree *right = extract_min(h);
+
+        tree *parent_node = malloc(sizeof(tree));
+
+        parent_node->ch = 0;
+        parent_node->freq = left->freq + right->freq;
+        parent_node->left = left;
+        parent_node->right = right;
+
+        insert_on_heap(h,parent_node); 
+    }
+
+    return extract_min(h);
+}
