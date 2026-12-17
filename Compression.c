@@ -325,7 +325,6 @@ void write_huffcode(bit_man *Bit,Huffman_code *code)
    
     for(int i = 0 ; i < code->length ; i++)
     {
-        printf("%d", code->Huff_code[i]);
         write_bits(Bit,code->Huff_code[i]);
     }
 }
@@ -337,7 +336,6 @@ void write_bits(bit_man *Bit,unsigned char code)
 
     if(Bit->bit_count == 8)
     {
-        printf("\nByte written: %02X\n", Bit->buffer);
         fputc(Bit->buffer,Bit->op_file);
         Bit->buffer = 0;
         Bit->bit_count = 0;
