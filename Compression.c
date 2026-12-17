@@ -58,6 +58,11 @@ status compress_input_file(input_file *ip_file,Mini_heap *h)
         return FAILED;
     }
 
+    if(h->arr == NULL)
+    {
+        return FAILED;
+    }
+
     for(int i = 0 ; i<256 ; i++)   // Allocate Tree node for each characters , Based on frequency 
     {
         if(ip_file->freq[i] != 0)
@@ -104,9 +109,62 @@ status compress_input_file(input_file *ip_file,Mini_heap *h)
             printf("\n");
         }
     }
-
-    return SUCCESS;
     
+    bit_man Bit;
+
+    Bit.op_file = fopen("compression.bin","wb");
+
+    if(Bit.op_file == NULL)
+    {
+        printf(RED"\nCan't create output conpression file...!\n"RESET);
+        return FAILED;
+    }
+
+    if(encode_header(ip_file,&Bit))
+    {
+        printf(GREEN"\nHeader encoded successfully...!\n"RESET);
+    }
+    else
+    {
+        printf(RED"\nFailed to encode Header...!\n"RESET);
+        fclose(Bit.op_file);
+        return FAILED;
+    }
+
+    memset(&Bit.buffer,0,sizeof(Bit.buffer));
+    
+    Bit.bit_count = 0;
+
+    fptr = fopen(ip_file->fname,"rb");
+
+    if(fptr == NULL)
+    {
+        printf(RED"\nCan't open file %s\n"RESET,ip_file->fname);
+        fclose(fptr);
+        return FAILED;
+    }
+
+    ch = 0;
+
+    while((ch = fgetc(fptr)) != EOF)
+    {
+        write_huffcode(&Bit,&code_table[(unsigned char)ch]);
+
+        if(ferror(fptr))
+        {
+            printf("Error while reading input file.\n");
+            fclose(fptr);
+            fclose(Bit.op_file);
+            return FAILED;
+        }
+    }
+
+    flush_bits(&Bit);
+
+    fclose(fptr);
+    fclose(Bit.op_file);
+
+    return SUCCESS;    
 }
 
 void insert_on_heap(Mini_heap *h,tree *ptr)
@@ -260,4 +318,95 @@ void create_huffman_code(tree *root,unsigned char code[],int depth)
     create_huffman_code(root->right,code,depth+1);
 
     return ;
+}
+
+void write_huffcode(bit_man *Bit,Huffman_code *code)
+{
+   
+    for(int i = 0 ; i < code->length ; i++)
+    {
+        printf("%d", code->Huff_code[i]);
+        write_bits(Bit,code->Huff_code[i]);
+    }
+}
+
+void write_bits(bit_man *Bit,unsigned char code)
+{
+    Bit->buffer = (Bit->buffer << 1) | (code & 1) ;
+    Bit->bit_count++;
+
+    if(Bit->bit_count == 8)
+    {
+        printf("\nByte written: %02X\n", Bit->buffer);
+        fputc(Bit->buffer,Bit->op_file);
+        Bit->buffer = 0;
+        Bit->bit_count = 0;
+    }
+}
+
+void flush_bits(bit_man *Bit)
+{
+    if(Bit->bit_count > 0)
+    {
+        Bit->buffer = (Bit->buffer) << (8 - Bit->bit_count);
+
+        fputc(Bit->buffer,Bit->op_file);
+
+        Bit->bit_count = 0;
+        Bit->buffer = 0;
+    }
+}
+
+status encode_header(input_file *ip_file,bit_man *Bit)
+{
+    uint8_t magic[] = "FZIP";
+
+    if(fwrite(&magic,4,1,Bit->op_file) != 1)
+    {
+        return FAILED;
+    }
+
+    if(fwrite(&ip_file->total_bytes,sizeof(ip_file->total_bytes),1,Bit->op_file) != 1)
+    {
+        return FAILED;
+    }
+
+    uint16_t unique = 0;
+
+    for(int i = 0 ; i<256 ; i++)
+    {
+        if(ip_file->freq[i] > 0 )
+        {
+            unique++;
+        }
+    }
+
+    if(fwrite(&unique,sizeof(unique),1,Bit->op_file) != 1)
+    {
+        return FAILED;
+    }
+
+    uint8_t symbol = 0;
+    uint64_t freq = 0;
+
+    for(int i = 0 ; i<256 ; i++)
+    {
+        if(ip_file->freq[i] > 0)
+        {
+            symbol = (char)i;
+            freq = (unsigned long)ip_file->freq[i];
+
+            if(fwrite(&symbol,sizeof(symbol),1,Bit->op_file) != 1)
+            {
+                return FAILED;
+            }
+
+            if(fwrite(&freq,sizeof(freq),1,Bit->op_file) != 1)
+            {
+                return FAILED;
+            }
+        }
+    }
+
+    return SUCCESS;
 }

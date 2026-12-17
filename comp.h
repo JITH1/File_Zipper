@@ -22,6 +22,13 @@ typedef struct type
     int length;
 }Huffman_code;
 
+typedef struct bit
+{
+    FILE *op_file;
+    unsigned char buffer;
+    int bit_count; 
+}bit_man;
+
 extern Huffman_code code_table[256];
 
 status compress_input_file(input_file *ip_file,Mini_heap *h);
@@ -32,5 +39,9 @@ void heapify_down(Mini_heap *h,int index);
 void build_heap(Mini_heap *h);
 tree *create_huffman_tree(Mini_heap *h);
 void create_huffman_code(tree *root,unsigned char code[],int depth);
+void write_huffcode(bit_man *Bit,Huffman_code *code);
+void write_bits(bit_man *Bit,unsigned char code);
+void flush_bits(bit_man *Bit);
+status encode_header(input_file *ip_file,bit_man *Bit);
 
 #endif
