@@ -90,15 +90,26 @@ status compress_input_file(input_file *ip_file,Mini_heap *h)
 
     create_huffman_code(huffman_root,code,0);  // Create Huffman codes for each characters using tree transversal
 
+    uint64_t compressed_size = calculate_compressed_size(ip_file);
+
+    if(compressed_size < ip_file->total_bytes)
+    {
+        printf(GREEN"\nHuffman compression will reduce file size.\n"RESET);
+    }
+    else
+    {
+        printf(GREEN"\nHuffman compression will increase file size.\n"RESET);
+    }
+
     for(int i = 0; i < 256; i++)  // Print Huffman codes for each characters 
     {
         if(code_table[i].length > 0)
         {
-            printf("Character: %c | Code: ",i);
+            printf(YELLOW"Character: %c | Code: "RESET,i);
 
             for(int j = 0; j < code_table[i].length; j++)
             {
-                printf("%d",code_table[i].Huff_code[j]);
+                printf(YELLOW"%d"RESET,code_table[i].Huff_code[j]);
             }
 
             printf("\n");
@@ -402,4 +413,38 @@ status encode_header(input_file *ip_file,bit_man *Bit)
     }
 
     return SUCCESS;
+}
+
+uint64_t calculate_compressed_size(input_file *ip_file)
+{
+    uint64_t total_bits = 0;
+    uint64_t unique = 0;
+
+    // Calculate total Huffman encoded bits
+    for(int i = 0; i < 256; i++)
+    {
+        if(ip_file->freq[i] != 0)
+        {
+            total_bits += ip_file->freq[i] * code_table[i].length;
+            unique++;
+        }
+    }
+
+    // Calculate header size
+    uint64_t header_size = 4 + sizeof(ip_file->total_bytes) + sizeof(uint16_t) + (unique * (sizeof(uint8_t) + sizeof(uint64_t)));
+
+    // Convert bits into bytes (round up)
+    uint64_t encoded_size = (total_bits + 7) / 8;
+
+    // Final compressed size
+    uint64_t compressed_size = header_size + encoded_size;
+
+    printf(YELLOW"\nCOMPRESSION SIZE ANALYSIS  : \n\n");
+
+    printf("Original Size       : %zu bytes\n", ip_file->total_bytes);
+    printf("Header Size         : %llu bytes\n",(unsigned long long)header_size);
+    printf("Encoded Data Size   : %llu bytes\n",(unsigned long long)encoded_size);
+    printf("Expected Final Size : %llu bytes\n"RESET,(unsigned long long)compressed_size);
+
+    return compressed_size;
 }

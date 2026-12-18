@@ -44,5 +44,6 @@ void write_huffcode(bit_man *Bit,Huffman_code *code);
 void write_bits(bit_man *Bit,unsigned char code);
 void flush_bits(bit_man *Bit);
 status encode_header(input_file *ip_file,bit_man *Bit);
+uint64_t calculate_compressed_size(input_file *ip_file);
 
 #endif
