@@ -1,7 +1,7 @@
 #include "common.h"
 #include "file.h"
 
-char *ext[] = {".txt",".pdf",".jpg",".jpeg",".png",".doc",".docx",".c",".cpp",".h",".mp3",".mp4",NULL};
+char *ext[] = {".txt",".pdf",".jpg",".jpeg",".png",".doc",".docx",".c",".cpp",".h",".mp3",".mp4",".bin",NULL};
 
 status validate_arguments(int argc,char *argv[])
 {

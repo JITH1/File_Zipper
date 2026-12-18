@@ -58,11 +58,6 @@ status compress_input_file(input_file *ip_file,Mini_heap *h)
         return FAILED;
     }
 
-    if(h->arr == NULL)
-    {
-        return FAILED;
-    }
-
     for(int i = 0 ; i<256 ; i++)   // Allocate Tree node for each characters , Based on frequency 
     {
         if(ip_file->freq[i] != 0)

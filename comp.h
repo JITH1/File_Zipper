@@ -27,6 +27,7 @@ typedef struct bit
     FILE *op_file;
     unsigned char buffer;
     int bit_count; 
+    char ext_char;
 }bit_man;
 
 extern Huffman_code code_table[256];
