@@ -1,4 +1,4 @@
-<img width="3732" height="5192" alt="jith1-file_zipper-diagram" src="https://github.com/user-attachments/assets/575ca616-2a65-4b85-aab8-03e8230f30fc" /># 🗜️ FZIP – File Compression & Decompression
+># 🗜️ FZIP – File Compression & Decompression
 
 A command-line **File Compression and Decompression Utility** implemented in C using the **Huffman Coding Algorithm**. The project performs lossless compression by analyzing byte frequencies, constructing an optimized Huffman Tree, and encoding data using variable-length binary codes.
 
@@ -51,12 +51,9 @@ The application uses a **Min Heap, Binary Tree, Bit Manipulation, and Binary Fil
 - Linux
 - GNU Make (optional build automation)
 
----
-
 --- 
 
 <img width="3732" height="5192" alt="jith1-file_zipper-diagram" src="https://github.com/user-attachments/assets/ea33f18d-d2ae-4bcb-8290-fa93a96ba483" />
-
 
 --- 
 
